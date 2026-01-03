@@ -1,0 +1,65 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ user.fullName }}{% endblock %}
+
+{% block body %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1><i class="bi bi-person-circle"></i> {{ user.fullName }}</h1>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{{ path('user_edit', {id: user.id}) }}" class="btn btn-warning">
+                <i class="bi bi-pencil"></i> Éditer
+            </a>
+            <a href="{{ path('user_index') }}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Retour
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-info-circle"></i> Informations</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Email :</strong><br>{{ user.email }}</p>
+                    <p><strong>Nom complet :</strong><br>{{ user.fullName }}</p>
+                    <p><strong>Rôle :</strong><br>
+                        {% if user.isAdmin %}
+                            <span class="badge bg-danger">Administrateur</span>
+                        {% elseif user.isTechnician %}
+                            <span class="badge bg-info">Technicien</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Utilisateur</span>
+                        {% endif %}
+                    </p>
+                    <p><strong>Statut :</strong><br>
+                        {% if user.isActive %}
+                            <span class="badge bg-success">Actif</span>
+                        {% else %}
+                            <span class="badge bg-danger">Inactif</span>
+                        {% endif %}
+                    </p>
+                    <p><strong>Membre depuis :</strong><br>{{ user.createdAt|date('d/m/Y') }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-bar-chart"></i> Statistiques</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Tickets créés :</strong> {{ stats.created_tickets }}</p>
+                    <p><strong>Tickets assignés :</strong> {{ stats.assigned_tickets }}</p>
+                    <p><strong>Commentaires :</strong> {{ stats.comments }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

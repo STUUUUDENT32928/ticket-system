@@ -1,0 +1,104 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Rapports{% endblock %}
+
+{% block body %}
+<div class="container-fluid">
+    <h1 class="mb-4"><i class="bi bi-file-earmark-text"></i> Rapports d'Activité</h1>
+
+    {# Statistiques Rapides #}
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3>{{ tickets_today|length }}</h3>
+                    <p>Tickets aujourd'hui</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3>{{ tickets_this_week|length }}</h3>
+                    <p>Tickets cette semaine</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3>{{ avg_resolution_time ?? 'N/A' }}h</h3>
+                    <p>Temps moyen de résolution</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# Tickets en attente #}
+    {% if stale_tickets is not empty %}
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card border-warning">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Tickets en Attente (> 7 jours)</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Titre</th>
+                                    <th>Statut</th>
+                                    <th>Dernière MAJ</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for ticket in stale_tickets %}
+                                <tr>
+                                    <td>#{{ ticket.id }}</td>
+                                    <td>{{ ticket.title }}</td>
+                                    <td><span class="{{ ticket.statusBadgeClass }}">{{ ticket.status }}</span></td>
+                                    <td>{{ ticket.updatedAt|date('d/m/Y H:i') }}</td>
+                                    <td>
+                                        <a href="{{ path('ticket_show', {id: ticket.id}) }}" class="btn btn-sm btn-info">
+                                            <i class="bi bi-eye"></i> Voir
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {# Répartition par catégorie #}
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Distribution par Catégorie</h5>
+                </div>
+                <div class="card-body">
+                    {% for item in tickets_by_category %}
+                        <div class="mb-2">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span>{{ item.category }}</span>
+                                <span class="badge bg-primary">{{ item.count }}</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar" style="width: {{ (item.count / tickets_today|length * 100)|round }}%"></div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

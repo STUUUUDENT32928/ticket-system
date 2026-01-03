@@ -1,0 +1,115 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Éditer Ticket #{{ ticket.id }}{% endblock %}
+
+{% block body %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h1><i class="bi bi-pencil"></i> Éditer le Ticket #{{ ticket.id }}</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ path('dashboard') }}">Dashboard</a></li>
+                    <li class="breadcrumb-item"><a href="{{ path('ticket_index') }}">Tickets</a></li>
+                    <li class="breadcrumb-item"><a href="{{ path('ticket_show', {id: ticket.id}) }}">#{{ ticket.id }}</a></li>
+                    <li class="breadcrumb-item active">Éditer</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Modifier les informations</h5>
+                </div>
+                <div class="card-body">
+                    {{ form_start(form) }}
+                        <div class="mb-3">
+                            {{ form_label(form.title) }}
+                            {{ form_widget(form.title, {'attr': {'class': 'form-control'}}) }}
+                            {{ form_errors(form.title) }}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form_label(form.description) }}
+                            {{ form_widget(form.description, {'attr': {'class': 'form-control', 'rows': 8}}) }}
+                            {{ form_errors(form.description) }}
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ form_label(form.category) }}
+                                {{ form_widget(form.category, {'attr': {'class': 'form-select'}}) }}
+                                {{ form_errors(form.category) }}
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                {{ form_label(form.priority) }}
+                                {{ form_widget(form.priority, {'attr': {'class': 'form-select'}}) }}
+                                {{ form_errors(form.priority) }}
+                            </div>
+                        </div>
+
+                        {# Champs techniciens #}
+                        {% if is_granted('ROLE_TECHNICIAN') %}
+                            <hr>
+                            <h6 class="text-muted">Gestion (Technicien)</h6>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    {{ form_label(form.status) }}
+                                    {{ form_widget(form.status, {'attr': {'class': 'form-select'}}) }}
+                                    {{ form_errors(form.status) }}
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    {{ form_label(form.assignedTo) }}
+                                    {{ form_widget(form.assignedTo, {'attr': {'class': 'form-select'}}) }}
+                                    {{ form_errors(form.assignedTo) }}
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ path('ticket_show', {id: ticket.id}) }}" class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> Annuler
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle"></i> Enregistrer
+                            </button>
+                        </div>
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            {# Historique #}
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="bi bi-clock-history"></i> Historique</h6>
+                </div>
+                <div class="card-body">
+                    <p class="small mb-2">
+                        <strong>Créé par :</strong><br>
+                        {{ ticket.creator.fullName }}<br>
+                        <small class="text-muted">{{ ticket.createdAt|date('d/m/Y H:i') }}</small>
+                    </p>
+                    <p class="small mb-2">
+                        <strong>Dernière modification :</strong><br>
+                        <small class="text-muted">{{ ticket.updatedAt|date('d/m/Y H:i') }}</small>
+                    </p>
+                    {% if ticket.resolvedAt %}
+                        <p class="small mb-2">
+                            <strong>Résolu le :</strong><br>
+                            <small class="text-muted">{{ ticket.resolvedAt|date('d/m/Y H:i') }}</small>
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

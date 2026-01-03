@@ -1,0 +1,123 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Statistiques{% endblock %}
+
+{% block body %}
+<div class="container-fluid">
+    <h1 class="mb-4"><i class="bi bi-graph-up"></i> Statistiques Détaillées</h1>
+
+    {# Statistiques IA #}
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card border-info">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="bi bi-robot"></i> Intelligence Artificielle</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <h3>{{ ai_stats.total_analyzed }}</h3>
+                            <p>Tickets analysés</p>
+                        </div>
+                        <div class="col-md-3">
+                            <h3>{{ ai_stats.usage_rate }}%</h3>
+                            <p>Taux d'utilisation</p>
+                        </div>
+                        <div class="col-md-3">
+                            <h3>{{ ai_stats.priority_accuracy }}%</h3>
+                            <p>Précision priorité</p>
+                        </div>
+                        <div class="col-md-3">
+                            <h3>Top Keywords</h3>
+                            {% for keyword, count in ai_stats.top_keywords|slice(0, 5) %}
+                                <span class="badge bg-secondary">{{ keyword }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# Graphiques #}
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Tickets par Catégorie</h5>
+                </div>
+                <div class="card-body">
+                    {% for category in ticket_stats.by_category %}
+                        <div class="mb-2">
+                            <div class="d-flex justify-content-between">
+                                <span>{{ category.category }}</span>
+                                <span class="badge bg-primary">{{ category.count }}</span>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Performance Techniciens</h5>
+                </div>
+                <div class="card-body">
+                    {% for tech in technician_stats.performance %}
+                        <div class="mb-3">
+                            <strong>{{ tech.firstName }} {{ tech.lastName }}</strong>
+                            <div class="progress mt-1">
+                                <div class="progress-bar bg-success" 
+                                     style="width: {{ (tech.resolvedTickets / tech.totalTickets * 100)|round }}%">
+                                    {{ tech.resolvedTickets }}/{{ tech.totalTickets }}
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# Statistiques Catégories #}
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Détails par Catégorie</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Catégorie</th>
+                                    <th>Total</th>
+                                    <th>Ouverts</th>
+                                    <th>En cours</th>
+                                    <th>Résolus</th>
+                                    <th>Fermés</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for cat in category_stats %}
+                                <tr>
+                                    <td><span class="badge" style="background-color: {{ cat.color }};">{{ cat.name }}</span></td>
+                                    <td>{{ cat.totalTickets }}</td>
+                                    <td>{{ cat.openTickets }}</td>
+                                    <td>{{ cat.inProgressTickets }}</td>
+                                    <td>{{ cat.resolvedTickets }}</td>
+                                    <td>{{ cat.closedTickets }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

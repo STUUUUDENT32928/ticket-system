@@ -1,0 +1,110 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des Utilisateurs{% endblock %}
+
+{% block body %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <h1><i class="bi bi-people"></i> Gestion des Utilisateurs</h1>
+        </div>
+        <div class="col-md-6 text-end">
+            <a href="{{ path('user_new') }}" class="btn btn-primary">
+                <i class="bi bi-person-plus"></i> Nouvel Utilisateur
+            </a>
+        </div>
+    </div>
+
+    {# Recherche #}
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-10">
+                    <input type="text" name="q" class="form-control" placeholder="Rechercher un utilisateur..." value="{{ search }}">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search"></i> Rechercher
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {# Liste des utilisateurs #}
+    <div class="card">
+        <div class="card-body p-0">
+            {% if users is empty %}
+                <p class="text-center text-muted p-4">Aucun utilisateur trouvé</p>
+            {% else %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Nom</th>
+                                <th>Email</th>
+                                <th>Rôles</th>
+                                <th>Statut</th>
+                                <th>Date création</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in users %}
+                            <tr>
+                                <td>{{ user.id }}</td>
+                                <td>
+                                    <a href="{{ path('user_show', {id: user.id}) }}">
+                                        {{ user.fullName }}
+                                    </a>
+                                </td>
+                                <td>{{ user.email }}</td>
+                                <td>
+                                    {% if user.isAdmin %}
+                                        <span class="badge bg-danger">Admin</span>
+                                    {% elseif user.isTechnician %}
+                                        <span class="badge bg-info">Technicien</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Utilisateur</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if user.isActive %}
+                                        <span class="badge bg-success">Actif</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Inactif</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ user.createdAt|date('d/m/Y') }}</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="{{ path('user_show', {id: user.id}) }}" class="btn btn-info" title="Voir">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        <a href="{{ path('user_edit', {id: user.id}) }}" class="btn btn-warning" title="Éditer">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <form method="post" action="{{ path('user_toggle_active', {id: user.id}) }}" class="d-inline">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('toggle-active-' ~ user.id) }}">
+                                            <button type="submit" class="btn btn-sm btn-{{ user.isActive ? 'secondary' : 'success' }}" title="{{ user.isActive ? 'Désactiver' : 'Activer' }}">
+                                                <i class="bi bi-power"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </div>
+        {% if users is not empty %}
+            <div class="card-footer text-muted">
+                Total : {{ users|length }} utilisateur(s)
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,225 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Administration{% endblock %}
+
+{% block body %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col">
+            <h1><i class="bi bi-gear"></i> Administration</h1>
+            <p class="text-muted">Vue d'ensemble du système</p>
+        </div>
+    </div>
+
+    {# Statistiques principales #}
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <h6 class="card-title">Utilisateurs</h6>
+                    <h2>{{ stats.total_users }}</h2>
+                    <a href="{{ path('user_index') }}" class="text-white">
+                        <i class="bi bi-arrow-right"></i> Gérer
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <h6 class="card-title">Tickets Total</h6>
+                    <h2>{{ stats.total_tickets }}</h2>
+                    <a href="{{ path('ticket_index') }}" class="text-white">
+                        <i class="bi bi-arrow-right"></i> Voir
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <h6 class="card-title">Non Assignés</h6>
+                    <h2>{{ stats.unassigned_tickets }}</h2>
+                    <a href="{{ path('admin_unassigned_tickets') }}" class="text-white">
+                        <i class="bi bi-arrow-right"></i> Assigner
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-danger">
+                <div class="card-body">
+                    <h6 class="card-title">Critiques</h6>
+                    <h2>{{ stats.critical_tickets }}</h2>
+                    <small>Nécessitent une attention immédiate</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        {# Répartition utilisateurs #}
+        <div class="col-md-4 mb-3">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-people"></i> Utilisateurs par Rôle</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Administrateurs</span>
+                            <span class="badge bg-danger">{{ users_by_role.ROLE_ADMIN }}</span>
+                        </div>
+                        <div class="progress" style="height: 25px;">
+                            <div class="progress-bar bg-danger" style="width: {{ users_by_role.ROLE_ADMIN / stats.total_users * 100 }}%"></div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Techniciens</span>
+                            <span class="badge bg-info">{{ users_by_role.ROLE_TECHNICIAN }}</span>
+                        </div>
+                        <div class="progress" style="height: 25px;">
+                            <div class="progress-bar bg-info" style="width: {{ users_by_role.ROLE_TECHNICIAN / stats.total_users * 100 }}%"></div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Utilisateurs</span>
+                            <span class="badge bg-secondary">{{ users_by_role.ROLE_USER }}</span>
+                        </div>
+                        <div class="progress" style="height: 25px;">
+                            <div class="progress-bar bg-secondary" style="width: {{ users_by_role.ROLE_USER / stats.total_users * 100 }}%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {# Tickets par statut #}
+        <div class="col-md-4 mb-3">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-pie-chart"></i> Tickets par Statut</h5>
+                </div>
+                <div class="card-body">
+                    {% for status, count in tickets_by_status %}
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>{{ status }}</span>
+                            <span class="badge bg-primary">{{ count }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        {# Top techniciens #}
+        <div class="col-md-4 mb-3">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-trophy"></i> Top Techniciens</h5>
+                </div>
+                <div class="card-body">
+                    {% if top_technicians is empty %}
+                        <p class="text-muted">Aucune donnée</p>
+                    {% else %}
+                        <div class="list-group list-group-flush">
+                            {% for tech in top_technicians %}
+                                <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                    <span>{{ tech.firstName }} {{ tech.lastName }}</span>
+                                    <span class="badge bg-success rounded-pill">{{ tech.resolvedCount }} résolus</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# Actions rapides #}
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-lightning"></i> Actions Rapides</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-2">
+                            <a href="{{ path('user_new') }}" class="btn btn-primary w-100">
+                                <i class="bi bi-person-plus"></i> Nouvel Utilisateur
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a href="{{ path('category_new') }}" class="btn btn-success w-100">
+                                <i class="bi bi-tag"></i> Nouvelle Catégorie
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a href="{{ path('admin_statistics') }}" class="btn btn-info w-100">
+                                <i class="bi bi-graph-up"></i> Statistiques
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <form method="post" action="{{ path('admin_auto_assign') }}" class="d-inline w-100">
+                                <button type="submit" class="btn btn-warning w-100">
+                                    <i class="bi bi-shuffle"></i> Auto-Assigner
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# Activité récente #}
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-clock-history"></i> Activité Récente</h5>
+                </div>
+                <div class="card-body p-0">
+                    {% if recent_activity is empty %}
+                        <p class="text-center text-muted p-4">Aucune activité</p>
+                    {% else %}
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Titre</th>
+                                        <th>Statut</th>
+                                        <th>Priorité</th>
+                                        <th>Dernière MAJ</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for ticket in recent_activity %}
+                                    <tr>
+                                        <td>#{{ ticket.id }}</td>
+                                        <td>
+                                            <a href="{{ path('ticket_show', {id: ticket.id}) }}">
+                                                {{ ticket.title|slice(0, 50) }}
+                                            </a>
+                                        </td>
+                                        <td><span class="{{ ticket.statusBadgeClass }}">{{ ticket.status }}</span></td>
+                                        <td><span class="{{ ticket.priorityBadgeClass }}">{{ ticket.priority }}</span></td>
+                                        <td>{{ ticket.updatedAt|date('d/m/Y H:i') }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

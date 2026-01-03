@@ -1,0 +1,278 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Dashboard - Système de Tickets{% endblock %}
+
+{% block body %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col">
+            <h1><i class="bi bi-speedometer2"></i> Tableau de Bord</h1>
+            <p class="text-muted">
+                Bienvenue, {{ app.user.fullName }}
+                {% if is_granted('ROLE_ADMIN') %}
+                    <span class="badge bg-danger">Admin</span>
+                {% elseif is_granted('ROLE_TECHNICIAN') %}
+                    <span class="badge bg-info">Technicien</span>
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+    {# Statistiques principales #}
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Total Tickets</h6>
+                            <h2 class="mb-0">{{ stats.total }}</h2>
+                        </div>
+                        <div>
+                            <i class="bi bi-ticket-perforated" style="font-size: 3rem; opacity: 0.3;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Ouverts</h6>
+                            <h2 class="mb-0">{{ stats.open }}</h2>
+                        </div>
+                        <div>
+                            <i class="bi bi-hourglass-split" style="font-size: 3rem; opacity: 0.3;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-info">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">En cours</h6>
+                            <h2 class="mb-0">{{ stats.in_progress }}</h2>
+                        </div>
+                        <div>
+                            <i class="bi bi-gear-fill" style="font-size: 3rem; opacity: 0.3;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Résolus</h6>
+                            <h2 class="mb-0">{{ stats.resolved }}</h2>
+                        </div>
+                        <div>
+                            <i class="bi bi-check-circle" style="font-size: 3rem; opacity: 0.3;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# Graphiques et statistiques #}
+    <div class="row mb-4">
+        {# Tickets par priorité #}
+        <div class="col-md-6 mb-3">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-bar-chart"></i> Tickets par Priorité</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Critique</span>
+                            <span class="badge bg-danger">{{ priority_stats['Critique'] ?? 0 }}</span>
+                        </div>
+                        <div class="progress" style="height: 25px;">
+                            <div class="progress-bar bg-danger" role="progressbar" 
+                                 style="width: {{ priority_stats['Critique'] ?? 0 > 0 ? (priority_stats['Critique'] / stats.total * 100) : 0 }}%">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Haute</span>
+                            <span class="badge bg-warning">{{ priority_stats['Haute'] ?? 0 }}</span>
+                        </div>
+                        <div class="progress" style="height: 25px;">
+                            <div class="progress-bar bg-warning" role="progressbar" 
+                                 style="width: {{ priority_stats['Haute'] ?? 0 > 0 ? (priority_stats['Haute'] / stats.total * 100) : 0 }}%">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Moyenne</span>
+                            <span class="badge bg-info">{{ priority_stats['Moyenne'] ?? 0 }}</span>
+                        </div>
+                        <div class="progress" style="height: 25px;">
+                            <div class="progress-bar bg-info" role="progressbar" 
+                                 style="width: {{ priority_stats['Moyenne'] ?? 0 > 0 ? (priority_stats['Moyenne'] / stats.total * 100) : 0 }}%">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Basse</span>
+                            <span class="badge bg-secondary">{{ priority_stats['Basse'] ?? 0 }}</span>
+                        </div>
+                        <div class="progress" style="height: 25px;">
+                            <div class="progress-bar bg-secondary" role="progressbar" 
+                                 style="width: {{ priority_stats['Basse'] ?? 0 > 0 ? (priority_stats['Basse'] / stats.total * 100) : 0 }}%">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {# Tickets par statut #}
+        <div class="col-md-6 mb-3">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-pie-chart"></i> Tickets par Statut</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Ouvert</span>
+                            <span class="badge bg-primary">{{ status_stats['Ouvert'] ?? 0 }}</span>
+                        </div>
+                        <div class="progress" style="height: 25px;">
+                            <div class="progress-bar bg-primary" role="progressbar" 
+                                 style="width: {{ status_stats['Ouvert'] ?? 0 > 0 ? (status_stats['Ouvert'] / stats.total * 100) : 0 }}%">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>En cours</span>
+                            <span class="badge bg-warning">{{ status_stats['En cours'] ?? 0 }}</span>
+                        </div>
+                        <div class="progress" style="height: 25px;">
+                            <div class="progress-bar bg-warning" role="progressbar" 
+                                 style="width: {{ status_stats['En cours'] ?? 0 > 0 ? (status_stats['En cours'] / stats.total * 100) : 0 }}%">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Résolu</span>
+                            <span class="badge bg-success">{{ status_stats['Résolu'] ?? 0 }}</span>
+                        </div>
+                        <div class="progress" style="height: 25px;">
+                            <div class="progress-bar bg-success" role="progressbar" 
+                                 style="width: {{ status_stats['Résolu'] ?? 0 > 0 ? (status_stats['Résolu'] / stats.total * 100) : 0 }}%">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Fermé</span>
+                            <span class="badge bg-secondary">{{ status_stats['Fermé'] ?? 0 }}</span>
+                        </div>
+                        <div class="progress" style="height: 25px;">
+                            <div class="progress-bar bg-secondary" role="progressbar" 
+                                 style="width: {{ status_stats['Fermé'] ?? 0 > 0 ? (status_stats['Fermé'] / stats.total * 100) : 0 }}%">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# Statistiques IA (Techniciens et Admins) #}
+    {% if ai_stats %}
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card border-info">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="bi bi-robot"></i> Statistiques IA</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <p><strong>Tickets analysés :</strong> {{ ai_stats.analyzed_count }}</p>
+                        </div>
+                        <div class="col-md-4">
+                            <p><strong>Taux d'utilisation :</strong> {{ ai_stats.usage_rate }}%</p>
+                        </div>
+                        <div class="col-md-4">
+                            <p><strong>Mots-clés principaux :</strong></p>
+                            {% for keyword, count in ai_stats.top_keywords|slice(0, 5) %}
+                                <span class="badge bg-secondary me-1">{{ keyword }} ({{ count }})</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {# Tickets récents #}
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-clock-history"></i> Tickets Récents</h5>
+                    <a href="{{ path('ticket_index') }}" class="btn btn-sm btn-primary">Voir tous les tickets</a>
+                </div>
+                <div class="card-body p-0">
+                    {% if recent_tickets is empty %}
+                        <p class="text-center text-muted p-4">Aucun ticket</p>
+                    {% else %}
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Titre</th>
+                                        <th>Statut</th>
+                                        <th>Priorité</th>
+                                        <th>Créé le</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for ticket in recent_tickets %}
+                                    <tr>
+                                        <td>#{{ ticket.id }}</td>
+                                        <td>{{ ticket.title }}</td>
+                                        <td><span class="{{ ticket.statusBadgeClass }}">{{ ticket.status }}</span></td>
+                                        <td><span class="{{ ticket.priorityBadgeClass }}">{{ ticket.priority }}</span></td>
+                                        <td>{{ ticket.createdAt|date('d/m/Y H:i') }}</td>
+                                        <td>
+                                            <a href="{{ path('ticket_show', {id: ticket.id}) }}" class="btn btn-sm btn-info">
+                                                <i class="bi bi-eye"></i> Voir
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

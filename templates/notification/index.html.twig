@@ -1,0 +1,79 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes Notifications{% endblock %}
+
+{% block body %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <h1><i class="bi bi-bell"></i> Mes Notifications</h1>
+            <p class="text-muted">
+                <span class="badge bg-danger">{{ unread_count }}</span> notification(s) non lue(s)
+            </p>
+        </div>
+        <div class="col-md-6 text-end">
+            {% if unread_count > 0 %}
+                <form method="post" action="{{ path('notification_mark_all_read') }}" class="d-inline">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-all"></i> Tout marquer comme lu
+                    </button>
+                </form>
+            {% endif %}
+            <form method="post" action="{{ path('notification_delete_read') }}" class="d-inline">
+                <input type="hidden" name="_token" value="{{ csrf_token('delete-read') }}">
+                <button type="submit" class="btn btn-secondary" onclick="return confirm('Supprimer toutes les notifications lues ?')">
+                    <i class="bi bi-trash"></i> Nettoyer
+                </button>
+            </form>
+        </div>
+    </div>
+
+    {% if notifications is empty %}
+        <div class="alert alert-info text-center">
+            <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+            <p class="mt-3">Aucune notification</p>
+        </div>
+    {% else %}
+        <div class="list-group">
+            {% for notification in notifications %}
+                <div class="list-group-item {% if not notification.isRead %}list-group-item-primary{% endif %}">
+                    <div class="d-flex w-100 justify-content-between align-items-start">
+                        <div class="flex-grow-1">
+                            <h5 class="mb-1">
+                                {% if not notification.isRead %}
+                                    <i class="bi bi-circle-fill text-primary" style="font-size: 0.5rem;"></i>
+                                {% endif %}
+                                {{ notification.title }}
+                            </h5>
+                            <p class="mb-1">{{ notification.message }}</p>
+                            <small class="text-muted">
+                                <i class="bi bi-clock"></i> {{ notification.createdAt|date('d/m/Y H:i') }}
+                                {% if notification.relatedTicket %}
+                                    - <a href="{{ path('ticket_show', {id: notification.relatedTicket.id}) }}">
+                                        Voir le ticket #{{ notification.relatedTicket.id }}
+                                    </a>
+                                {% endif %}
+                            </small>
+                        </div>
+                        <div class="ms-3">
+                            {% if not notification.isRead %}
+                                <form method="post" action="{{ path('notification_mark_read', {id: notification.id}) }}" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-primary" title="Marquer comme lu">
+                                        <i class="bi bi-check"></i>
+                                    </button>
+                                </form>
+                            {% endif %}
+                            <form method="post" action="{{ path('notification_delete', {id: notification.id}) }}" class="d-inline">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete-' ~ notification.id) }}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer" onclick="return confirm('Supprimer ?')">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

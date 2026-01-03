@@ -1,0 +1,30 @@
+# config/services.yaml
+services:
+    # Configuration par défaut
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    # 🔴 IMPORTANT : chargement automatique de App\
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/DependencyInjection/'
+            - '../src/Entity/'
+            - '../src/Kernel.php'
+
+    # 🔴 IMPORTANT : fixtures Doctrine
+    App\DataFixtures\:
+        resource: '../src/DataFixtures'
+        tags: ['doctrine.fixture.orm']
+
+    # Service LLM
+    App\Service\LLMService:
+        arguments:
+            $apiKey: '%env(OPENAI_API_KEY)%'
+            $aiEnabled: '%env(bool:AI_ENABLED)%'
+
+    # Autres services
+    App\Service\TicketService: ~
+    App\Service\NotificationService: ~
+    App\Service\StatisticsService: ~

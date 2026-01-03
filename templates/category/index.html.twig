@@ -1,0 +1,65 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des Catégories{% endblock %}
+
+{% block body %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <h1><i class="bi bi-tags"></i> Gestion des Catégories</h1>
+        </div>
+        <div class="col-md-6 text-end">
+            <a href="{{ path('category_new') }}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Nouvelle Catégorie
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        {% if categories is empty %}
+            <div class="col-md-12">
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i> Aucune catégorie. 
+                    <a href="{{ path('category_new') }}">Créer la première</a>
+                </div>
+            </div>
+        {% else %}
+            {% for row in categories %}
+                <div class="col-md-4 mb-4">
+                    <div class="card">
+                        <div class="card-header" style="background-color: {{ row.category.color }}; color: white;">
+                            <h5 class="mb-0">{{ row.category.name }}</h5>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-text">{{ row.category.description ?? 'Aucune description' }}</p>
+                            <hr>
+                            <p class="mb-0">
+                                <strong>Tickets :</strong> 
+                                <span class="badge bg-primary">{{ row.ticketCount|default(0) }}</span>
+                            </p>
+                        </div>
+                        <div class="card-footer">
+                            <div class="btn-group btn-group-sm w-100">
+                                <a href="{{ path('category_show', {id: row.category.id}) }}" class="btn btn-info">
+                                    <i class="bi bi-eye"></i> Voir
+                                </a>
+                                <a href="{{ path('category_edit', {id: row.category.id}) }}" class="btn btn-warning">
+                                    <i class="bi bi-pencil"></i> Éditer
+                                </a>
+                                {% if row.ticketCount|default(0) == 0 %}
+                                    <form method="post" action="{{ path('category_delete', {id: row.category.id}) }}" class="d-inline">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('delete-' ~ row.category.id) }}">
+                                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Supprimer cette catégorie ?')">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

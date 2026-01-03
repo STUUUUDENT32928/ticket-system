@@ -1,0 +1,185 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="{{ path('dashboard') }}">
+            <i class="bi bi-ticket-perforated"></i> Ticket System
+        </a>
+        
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                {# Dashboard #}
+                <li class="nav-item">
+                    <a class="nav-link {% if app.request.get('_route') starts with 'dashboard' %}active{% endif %}" 
+                       href="{{ path('dashboard') }}">
+                        <i class="bi bi-speedometer2"></i> Dashboard
+                    </a>
+                </li>
+                
+                {# Tickets #}
+                <li class="nav-item">
+                    <a class="nav-link {% if app.request.get('_route') starts with 'ticket' %}active{% endif %}" 
+                       href="{{ path('ticket_index') }}">
+                        <i class="bi bi-list-task"></i> Tickets
+                    </a>
+                </li>
+                
+                {# Administration (Admin seulement) #}
+                {% if is_granted('ROLE_ADMIN') %}
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle {% if app.request.get('_route') starts with 'admin' %}active{% endif %}" 
+                       href="#" role="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-gear"></i> Administration
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="{{ path('admin_index') }}">
+                            <i class="bi bi-house"></i> Vue d'ensemble
+                        </a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="{{ path('user_index') }}">
+                            <i class="bi bi-people"></i> Utilisateurs
+                        </a></li>
+                        <li><a class="dropdown-item" href="{{ path('category_index') }}">
+                            <i class="bi bi-tags"></i> Catégories
+                        </a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="{{ path('admin_statistics') }}">
+                            <i class="bi bi-graph-up"></i> Statistiques
+                        </a></li>
+                        <li><a class="dropdown-item" href="{{ path('admin_settings') }}">
+                            <i class="bi bi-sliders"></i> Paramètres
+                        </a></li>
+                    </ul>
+                </li>
+                {% endif %}
+            </ul>
+            
+            {# Partie droite de la navbar #}
+            <ul class="navbar-nav">
+                {# Bouton Nouveau Ticket #}
+                {% if not is_granted('ROLE_TECHNICIAN') %}
+                <li class="nav-item">
+                    <a class="nav-link btn btn-success btn-sm text-white me-2" href="{{ path('ticket_new') }}">
+                        <i class="bi bi-plus-circle"></i> Nouveau Ticket
+                    </a>
+                </li>
+                {% endif %}
+                
+                {# Notifications #}
+                <li class="nav-item dropdown">
+                    <a class="nav-link position-relative" href="#" role="button" data-bs-toggle="dropdown" id="notificationDropdown">
+                        <i class="bi bi-bell"></i>
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" 
+                              id="notification-badge" style="display: none;">
+                            0
+                        </span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end" style="width: 350px; max-height: 400px; overflow-y: auto;">
+                        <li class="dropdown-header d-flex justify-content-between align-items-center">
+                            <span>Notifications</span>
+                            <a href="{{ path('notification_mark_all_read') }}" class="btn btn-sm btn-link">
+                                Tout marquer comme lu
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <div id="notification-list" class="p-2">
+                                <p class="text-center text-muted">Chargement...</p>
+                            </div>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item text-center" href="{{ path('notification_index') }}">
+                                Voir toutes les notifications
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+                
+                {# Menu utilisateur #}
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-person-circle"></i> {{ app.user.fullName }}
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li>
+                            <span class="dropdown-item-text">
+                                <strong>{{ app.user.fullName }}</strong><br>
+                                <small class="text-muted">{{ app.user.email }}</small>
+                            </span>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <span class="dropdown-item-text">
+                                {% if is_granted('ROLE_ADMIN') %}
+                                    <span class="badge bg-danger">Admin</span>
+                                {% elseif is_granted('ROLE_TECHNICIAN') %}
+                                    <span class="badge bg-info">Technicien</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Utilisateur</span>
+                                {% endif %}
+                            </span>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item" href="{{ path('app_logout') }}">
+                                <i class="bi bi-box-arrow-right"></i> Déconnexion
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+{# Script pour charger les notifications #}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Charger les notifications
+    function loadNotifications() {
+        fetch('{{ path('notification_recent') }}')
+            .then(response => response.json())
+            .then(data => {
+                const list = document.getElementById('notification-list');
+                const badge = document.getElementById('notification-badge');
+                
+                if (data.length === 0) {
+                    list.innerHTML = '<p class="text-center text-muted">Aucune notification</p>';
+                    badge.style.display = 'none';
+                } else {
+                    let html = '';
+                    data.forEach(notif => {
+                        const readClass = notif.is_read ? '' : 'bg-light';
+                        html += `
+                            <div class="notification-item ${readClass} p-2 mb-1 rounded">
+                                <strong>${notif.title}</strong><br>
+                                <small>${notif.message}</small><br>
+                                <small class="text-muted">${notif.created_at}</small>
+                            </div>
+                        `;
+                    });
+                    list.innerHTML = html;
+                    
+                    // Compter les non lues
+                    const unreadCount = data.filter(n => !n.is_read).length;
+                    if (unreadCount > 0) {
+                        badge.textContent = unreadCount;
+                        badge.style.display = 'inline-block';
+                    } else {
+                        badge.style.display = 'none';
+                    }
+                }
+            })
+            .catch(error => console.error('Erreur:', error));
+    }
+    
+    // Charger au démarrage
+    loadNotifications();
+    
+    // Recharger toutes les 30 secondes
+    setInterval(loadNotifications, 30000);
+});
+</script>

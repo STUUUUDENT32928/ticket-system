@@ -1,0 +1,130 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouveau Ticket{% endblock %}
+
+{% block body %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h1><i class="bi bi-plus-circle"></i> Créer un Nouveau Ticket</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ path('dashboard') }}">Dashboard</a></li>
+                    <li class="breadcrumb-item"><a href="{{ path('ticket_index') }}">Tickets</a></li>
+                    <li class="breadcrumb-item active">Nouveau</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Informations du Ticket</h5>
+                </div>
+                <div class="card-body">
+                    {{ form_start(form) }}
+                        <div class="mb-3">
+                            {{ form_label(form.title, 'Titre du ticket') }}
+                            {{ form_widget(form.title, {'attr': {'class': 'form-control', 'placeholder': 'Décrivez brièvement votre problème'}}) }}
+                            {{ form_errors(form.title) }}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form_label(form.description, 'Description détaillée') }}
+                            {{ form_widget(form.description, {'attr': {'class': 'form-control', 'rows': 8, 'placeholder': 'Décrivez votre problème en détail...'}}) }}
+                            {{ form_errors(form.description) }}
+                            <small class="form-text text-muted">
+                                Plus vous donnez de détails, plus vite votre ticket sera résolu.
+                            </small>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ form_label(form.category, 'Catégorie') }}
+                                {{ form_widget(form.category, {'attr': {'class': 'form-select'}}) }}
+                                {{ form_errors(form.category) }}
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                {{ form_label(form.priority, 'Priorité') }}
+                                {{ form_widget(form.priority, {'attr': {'class': 'form-select'}}) }}
+                                {{ form_errors(form.priority) }}
+                            </div>
+                        </div>
+
+                        {# Champs supplémentaires pour techniciens/admins #}
+                        {% if is_granted('ROLE_TECHNICIAN') %}
+                            <hr>
+                            <h6 class="text-muted">Options avancées (Technicien)</h6>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    {{ form_label(form.status, 'Statut') }}
+                                    {{ form_widget(form.status, {'attr': {'class': 'form-select'}}) }}
+                                    {{ form_errors(form.status) }}
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    {{ form_label(form.assignedTo, 'Assigner à') }}
+                                    {{ form_widget(form.assignedTo, {'attr': {'class': 'form-select'}}) }}
+                                    {{ form_errors(form.assignedTo) }}
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ path('ticket_index') }}" class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> Annuler
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle"></i> Créer le Ticket
+                            </button>
+                        </div>
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            {# Aide IA #}
+            {% if ai_available %}
+            <div class="card border-info mb-3">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0"><i class="bi bi-robot"></i> Assistant IA</h6>
+                </div>
+                <div class="card-body">
+                    <p class="small">
+                        <i class="bi bi-lightbulb"></i> Votre ticket sera automatiquement analysé par notre IA qui :
+                    </p>
+                    <ul class="small">
+                        <li>Générera un résumé</li>
+                        <li>Extraira les mots-clés</li>
+                        <li>Suggérera une priorité</li>
+                        <li>Proposera une solution</li>
+                    </ul>
+                </div>
+            </div>
+            {% endif %}
+
+            {# Conseils #}
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="bi bi-info-circle"></i> Conseils</h6>
+                </div>
+                <div class="card-body">
+                    <p class="small"><strong>Pour un traitement rapide :</strong></p>
+                    <ul class="small">
+                        <li>Utilisez un titre clair et précis</li>
+                        <li>Décrivez le problème en détail</li>
+                        <li>Mentionnez les étapes pour reproduire</li>
+                        <li>Indiquez l'urgence réelle</li>
+                        <li>Ajoutez des captures d'écran si possible</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

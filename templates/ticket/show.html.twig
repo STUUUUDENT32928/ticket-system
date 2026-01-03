@@ -1,0 +1,315 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Ticket #{{ ticket.id }} - {{ ticket.title }}{% endblock %}
+
+{% block body %}
+<div class="container-fluid">
+    {# En-tête #}
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1>
+                <i class="bi bi-ticket-detailed"></i> Ticket #{{ ticket.id }}
+                {% if ticket.aiAnalyzed %}
+                    <i class="bi bi-robot text-info" title="Analysé par IA"></i>
+                {% endif %}
+            </h1>
+            <h3>{{ ticket.title }}</h3>
+        </div>
+        <div class="col-md-4 text-end">
+            {% if is_granted('edit', ticket) %}
+                <a href="{{ path('ticket_edit', {id: ticket.id}) }}" class="btn btn-warning">
+                    <i class="bi bi-pencil"></i> Éditer
+                </a>
+            {% endif %}
+            <a href="{{ path('ticket_index') }}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Retour
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        {# Colonne principale #}
+        <div class="col-md-8">
+            {# Informations du ticket #}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-info-circle"></i> Informations</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Statut :</strong><br>
+                            <span class="{{ ticket.statusBadgeClass }}">{{ ticket.status }}</span>
+                            
+                            {# Boutons changement statut (Techniciens) #}
+                            {% if is_granted('ROLE_TECHNICIAN') and is_granted('edit', ticket) %}
+                                <div class="mt-2">
+                                    <div class="btn-group btn-group-sm">
+                                        {% for status in ['Ouvert', 'En cours', 'Résolu', 'Fermé'] %}
+                                            {% if status != ticket.status %}
+                                                <form method="post" action="{{ path('ticket_change_status', {id: ticket.id, status: status}) }}" class="d-inline">
+                                                    <input type="hidden" name="_token" value="{{ csrf_token('status-' ~ ticket.id) }}">
+                                                    <button type="submit" class="btn btn-sm btn-outline-primary">{{ status }}</button>
+                                                </form>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Priorité :</strong><br>
+                            <span class="{{ ticket.priorityBadgeClass }}">{{ ticket.priority }}</span>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Catégorie :</strong><br>
+                            <span class="badge" style="background-color: {{ ticket.category.color }};">
+                                {{ ticket.category.name }}
+                            </span>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Créé par :</strong><br>
+                            {{ ticket.creator.fullName }}
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Assigné à :</strong><br>
+                            {% if ticket.assignedTo %}
+                                {{ ticket.assignedTo.fullName }}
+                            {% else %}
+                                <span class="text-muted">Non assigné</span>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Date de création :</strong><br>
+                            {{ ticket.createdAt|date('d/m/Y H:i') }}
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <strong>Description :</strong>
+                    <p class="mt-2">{{ ticket.description|nl2br }}</p>
+                </div>
+            </div>
+
+            {# Analyse IA #}
+            {% if ticket.aiAnalyzed %}
+            <div class="card mb-4 border-info">
+                <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-robot"></i> Analyse IA</h5>
+                    {% if is_granted('ROLE_TECHNICIAN') %}
+                        <form method="post" action="{{ path('ticket_reanalyze', {id: ticket.id}) }}" class="d-inline">
+                            <input type="hidden" name="_token" value="{{ csrf_token('reanalyze-' ~ ticket.id) }}">
+                            <button type="submit" class="btn btn-sm btn-light">
+                                <i class="bi bi-arrow-clockwise"></i> Réanalyser
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    {% if ticket.aiSummary %}
+                        <div class="mb-3">
+                            <strong><i class="bi bi-card-text"></i> Résumé :</strong>
+                            <p class="mt-2">{{ ticket.aiSummary }}</p>
+                        </div>
+                    {% endif %}
+
+                    {% if ticket.aiKeywords %}
+                        <div class="mb-3">
+                            <strong><i class="bi bi-tags"></i> Mots-clés :</strong><br>
+                            {% for keyword in ticket.aiKeywords %}
+                                <span class="badge bg-secondary me-1">{{ keyword }}</span>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    {% if ticket.aiSuggestedPriority %}
+                        <div class="mb-3">
+                            <strong><i class="bi bi-lightbulb"></i> Priorité suggérée :</strong>
+                            <span class="badge bg-info">{{ ticket.aiSuggestedPriority }}</span>
+                        </div>
+                    {% endif %}
+
+                    {% if ticket.aiSuggestedSolution %}
+                        <div class="mb-3">
+                            <strong><i class="bi bi-chat-dots"></i> Solution suggérée :</strong>
+                            <p class="mt-2 alert alert-info">{{ ticket.aiSuggestedSolution }}</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            {# Commentaires #}
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-chat-left-text"></i> Commentaires ({{ ticket.comments|length }})
+                    </h5>
+                    {% if ticket.comments|length > 5 and is_granted('ROLE_TECHNICIAN') %}
+                        <button class="btn btn-sm btn-info" onclick="summarizeComments()">
+                            <i class="bi bi-robot"></i> Résumer avec IA
+                        </button>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    {# Résumé IA des commentaires #}
+                    <div id="comments-summary" style="display: none;" class="alert alert-info mb-3"></div>
+
+                    {# Liste des commentaires #}
+                    {% if ticket.comments is empty %}
+                        <p class="text-muted">Aucun commentaire pour le moment</p>
+                    {% else %}
+                        {% for comment in ticket.comments %}
+                            <div class="card mb-3 {% if comment.isInternal %}bg-light{% endif %}">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between">
+                                        <strong>{{ comment.author.fullName }}</strong>
+                                        <small class="text-muted">{{ comment.createdAt|date('d/m/Y H:i') }}</small>
+                                    </div>
+                                    {% if comment.isInternal %}
+                                        <span class="badge bg-warning text-dark mb-2">
+                                            <i class="bi bi-lock"></i> Commentaire interne
+                                        </span>
+                                    {% endif %}
+                                    <p class="mb-0 mt-2">{{ comment.content|nl2br }}</p>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    {# Formulaire d'ajout de commentaire #}
+                    <hr>
+                    <h6>Ajouter un commentaire</h6>
+                    {{ form_start(comment_form) }}
+                        {{ form_row(comment_form.content) }}
+                        {% if is_granted('ROLE_TECHNICIAN') %}
+                            {{ form_row(comment_form.isInternal) }}
+                        {% endif %}
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-send"></i> Envoyer
+                        </button>
+                        {% if is_granted('ROLE_TECHNICIAN') and ai_available %}
+                            <button type="button" class="btn btn-info" onclick="generateAutoResponse()">
+                                <i class="bi bi-robot"></i> Réponse auto (IA)
+                            </button>
+                        {% endif %}
+                    {{ form_end(comment_form) }}
+                </div>
+            </div>
+        </div>
+
+        {# Sidebar #}
+        <div class="col-md-4">
+            {# Actions rapides #}
+            {# Actions rapides pour Techniciens (Aucune action d'assignation disponible) #}
+
+            {# Formulaire d'assignation pour les Admins : choisir un technicien #}
+            {% if is_granted('ROLE_ADMIN') and technicians is not empty %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-person-badge"></i> Assigner le ticket</h5>
+                </div>
+                <div class="card-body">
+                    {% if not ticket.assignedTo %}
+                        <form method="post" action="{{ path('ticket_assign', {id: ticket.id}) }}">
+                            <div class="mb-2">
+                                <label class="form-label">Choisir un technicien</label>
+                                <select name="technician_id" class="form-select">
+                                    {% for tech in technicians %}
+                                        <option value="{{ tech.id }}">{{ tech.fullName }} ({{ tech.email }})</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <input type="hidden" name="_token" value="{{ csrf_token('assign-' ~ ticket.id) }}">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="bi bi-person-check"></i> Assigner
+                            </button>
+                        </form>
+                    {% else %}
+                        <p class="text-muted">Ticket déjà assigné à {{ ticket.assignedTo.fullName }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            {# Informations supplémentaires #}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-info-square"></i> Détails</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Créé :</strong><br>{{ ticket.createdAt|date('d/m/Y H:i') }}</p>
+                    <p><strong>Mis à jour :</strong><br>{{ ticket.updatedAt|date('d/m/Y H:i') }}</p>
+                    {% if ticket.resolvedAt %}
+                        <p><strong>Résolu :</strong><br>{{ ticket.resolvedAt|date('d/m/Y H:i') }}</p>
+                        {% if ticket.resolutionTime %}
+                            <p><strong>Temps de résolution :</strong><br>{{ ticket.resolutionTime }} heures</p>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+
+            {# Tickets similaires #}
+            {% if similar_tickets is not empty %}
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-link-45deg"></i> Tickets Similaires</h5>
+                </div>
+                <div class="list-group list-group-flush">
+                    {% for similar in similar_tickets %}
+                        <a href="{{ path('ticket_show', {id: similar.id}) }}" class="list-group-item list-group-item-action">
+                            <strong>#{{ similar.id }}</strong> - {{ similar.title|slice(0, 50) }}...
+                            <br>
+                            <small><span class="{{ similar.statusBadgeClass }}">{{ similar.status }}</span></small>
+                        </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{# JavaScript pour les fonctionnalités IA #}
+<script>
+function generateAutoResponse() {
+    fetch('{{ path('ticket_auto_response', {id: ticket.id}) }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            document.querySelector('textarea[name*="[content]"]').value = data.response;
+        } else {
+            alert('Erreur lors de la génération de la réponse');
+        }
+    });
+}
+
+function summarizeComments() {
+    fetch('{{ path('ticket_summarize_comments', {id: ticket.id}) }}', {
+        method: 'POST'
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const summaryDiv = document.getElementById('comments-summary');
+            summaryDiv.innerHTML = '<strong><i class="bi bi-robot"></i> Résumé IA :</strong><br>' + data.summary;
+            summaryDiv.style.display = 'block';
+        } else {
+            alert('Erreur lors du résumé');
+        }
+    });
+}
+</script>
+{% endblock %}
